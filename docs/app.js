@@ -84,7 +84,7 @@
   });
   ["currency", "taxPct"].forEach(function (id) { $(id).addEventListener("input", calc); });
   $("sample").addEventListener("click", function () {
-    $("agency").value = "Demo Studio"; $("client").value = "شركة تجريبية";
+    $("agency").value = "Demo Studio"; $("client").value = "شركة المثال";
     $("project").value = "إدارة سوشيال ميديا Q1"; $("taxPct").value = 14;
     $("items").innerHTML = ""; $("phases").innerHTML = "";
     itemRow("إدارة 4 منصات (محتوى + نشر + موديريشن)", 3, "شهر", 25000);

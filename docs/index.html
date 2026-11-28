@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>باني العروض والأسعار — Proposal & Quote Builder</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f4f5f7;color:#1c2333;line-height:1.7}
+.page{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+.topbar{background:linear-gradient(135deg,#14213d,#274690);color:#fff;border-radius:18px;padding:26px 30px;margin-bottom:22px}
+.topbar h1{font-size:24px}
+.topbar p{opacity:.85;font-size:14px;margin-top:4px}
+.card{background:#fff;border:1px solid #e3e6ee;border-radius:14px;padding:22px 24px;margin-bottom:18px}
+.card h2{font-size:17px;color:#14213d;margin-bottom:14px;border-right:4px solid #fca311;padding-right:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label{font-size:13px;font-weight:600;color:#444d66;display:block;margin-bottom:4px}
+input,select,textarea{width:100%;padding:9px 12px;border:1px solid #d5d9e4;border-radius:9px;font-size:14px;font-family:inherit;background:#fff}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #fca311;border-color:#fca311}
+.line{display:grid;grid-template-columns:3fr 1fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
+.linehead{font-size:12px;color:#7a8199;font-weight:700}
+button{cursor:pointer;border:none;border-radius:10px;padding:10px 22px;font-size:14px;font-weight:700;font-family:inherit}
+.primary{background:#fca311;color:#14213d}
+.primary:hover{background:#e8940a}
+.ghost{background:#eef0f5;color:#274690;padding:8px 18px}
+.ghost:hover{background:#e0e3ec}
+.danger{background:#fee2e2;color:#b91c1c;padding:6px 12px;border-radius:8px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.totals{font-size:15px;margin-top:10px;text-align:left;direction:rtl}
+.totals b{color:#0d8a4f;font-size:19px}
+#preview{width:100%;height:600px;border:1px solid #e3e6ee;border-radius:14px;background:#fff}
+#result{display:none}
+footer{font-size:12px;color:#7a8199;text-align:center;margin-top:26px;line-height:2}
+.err{color:#b3261e;font-size:13px;margin-top:8px;display:none}
+.hint{font-size:12px;color:#7a8199;margin-top:3px}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <h1>باني العروض والأسعار</h1>
+    <p>من بنود الشغل لعرض سعر نضيف وقابل للطباعة: أسعار وإجماليات وضريبة، مراحل وجدول، شروط دفع — تصدير HTML وتطبع PDF من المتصفح. أوفلاين 100%.</p>
+  </div>
+
+  <div class="card">
+    <h2>١ · الأطراف والمشروع</h2>
+    <div class="grid">
+      <div><label>اسم وكالتك/شركتك</label><input id="agency" placeholder="مثال: Demo Studio"></div>
+      <div><label>اسم العميل</label><input id="client" placeholder="مثال: شركة تجريبية"></div>
+      <div><label>عنوان العرض</label><input id="project" placeholder="مثال: إدارة سوشيال ميديا Q1"></div>
+      <div><label>التاريخ</label><input id="date" type="date"></div>
+      <div><label>صالح لمدة (يوم)</label><input id="validDays" type="number" value="14" min="1"></div>
+      <div><label>العملة</label><select id="currency"><option selected>EGP</option><option>USD</option><option>SAR</option><option>AED</option><option>OMR</option></select></div>
+      <div><label>ضريبة القيمة المضافة % (0 = من غير)</label><input id="taxPct" type="number" value="14" min="0" max="30"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>٢ · بنود الشغل والأسعار</h2>
+    <div class="line linehead"><span>البند</span><span>الكمية</span><span>الوحدة</span><span>سعر الوحدة</span><span></span></div>
+    <div id="items"></div>
+    <button class="ghost" id="addItem">+ ضيف بند</button>
+    <div class="totals" id="totals"></div>
+  </div>
+
+  <div class="card">
+    <h2>٣ · المراحل والجدول</h2>
+    <div id="phases"></div>
+    <button class="ghost" id="addPhase">+ ضيف مرحلة</button>
+    <p class="hint">كل مرحلة: اسم + عدد أسابيع + ملاحظات اختيارية.</p>
+  </div>
+
+  <div class="card">
+    <h2>٤ · الشروط والملاحظات</h2>
+    <label>الشروط (سطر لكل شرط)</label>
+    <textarea id="terms">50% مقدم و50% بعد أول شهر
+العرض صالح للمدة المكتوبة فوق
+الأسعار غير شاملة الإعلانات الممولة</textarea>
+    <label style="margin-top:10px">ملاحظات إضافية (اختياري)</label>
+    <textarea id="notes" placeholder="أي بند إضافي بيتسعر منفصل."></textarea>
+    <div class="actions">
+      <button class="primary" id="go">اعمل العرض</button>
+      <button class="ghost" id="sample">جرّب مثال جاهز</button>
+    </div>
+    <p class="err" id="err"></p>
+  </div>
+
+  <div id="result">
+    <div class="card">
+      <h2>العرض النهائي</h2>
+      <div class="actions" style="margin-bottom:14px">
+        <button class="primary" id="dlHtml">نزّل العرض (HTML)</button>
+        <button class="ghost" onclick="window.frames['pv'].focus();window.frames['pv'].print()">اطبع / PDF</button>
+      </div>
+      <iframe id="preview" name="pv" title="معاينة العرض"></iframe>
+    </div>
+  </div>
+
+  <footer>العرض الناتج ملف HTML مستقل تبعته للعميل أو تطبعه PDF من المتصفح · كل الحسبة محلية على جهازك<br>
+  <span style="direction:ltr;display:inline-block">Proposal &amp; Quote Builder · MIT License</span></footer>
+</div>
+<script src="quote-engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
